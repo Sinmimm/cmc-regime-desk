@@ -1,0 +1,142 @@
+{
+  "fetched_at": "2026-12-02T10:35:32.450Z",
+  "source": "CMC Keyless Public API (https://pro-api.coinmarketcap.com/public-api), no key, no account",
+  "endpoints_ok": 10,
+  "endpoints_total": 10,
+  "credits_used": 10,
+  "indices": {
+    "fearGreed": {
+      "value": 11,
+      "classification": "Extreme fear",
+      "update_time": "2026-12-02T10:23:10.077Z",
+      "change7dPct": 11.11111111111111,
+      "change30dPct": -72.22222222222221,
+      "changeWindowPct": -81.81818181818183,
+      "windowDays": 49,
+      "historyPoints": 50
+    },
+    "cmc100": {
+      "value": 116.47,
+      "change24hPct": -2.25,
+      "last_update": "2026-12-02T10:35:00.000Z",
+      "next_update": "2026-12-02T10:40:00.000Z",
+      "topConstituents": [
+        {
+          "symbol": "BTC",
+          "weight": 67.88
+        },
+        {
+          "symbol": "ETH",
+          "weight": 11.53
+        },
+        {
+          "symbol": "BNB",
+          "weight": 4.2
+        }
+      ],
+      "change7dPct": null,
+      "change30dPct": null,
+      "changeWindowPct": -0.21402277202294323,
+      "windowDays": 4,
+      "historyPoints": 5
+    },
+    "cmc20": {
+      "value": 121.75,
+      "change24hPct": -2.31,
+      "last_update": "2026-12-02T10:35:36.000Z",
+      "next_update": "2026-12-02T10:35:37.000Z",
+      "topConstituents": [
+        {
+          "symbol": "BTC",
+          "weight": 70.98
+        },
+        {
+          "symbol": "ETH",
+          "weight": 12.05
+        },
+        {
+          "symbol": "BNB",
+          "weight": 4.39
+        }
+      ],
+      "change7dPct": null,
+      "change30dPct": null,
+      "changeWindowPct": -0.05740057400574611,
+      "windowDays": 4,
+      "historyPoints": 5
+    },
+    "altSeason": {
+      "value": 57,
+      "rawKeys": [
+        "altcoin_index",
+        "altcoin_marketcap",
+        "snapshot_time",
+        "yearly_high",
+        "yearly_high_date",
+        "yearly_low",
+        "yearly_low_date"
+      ],
+      "update_time": "2026-12-02T10:31:02Z",
+      "change7dPct": -5,
+      "change30dPct": null,
+      "changeWindowPct": -5,
+      "windowDays": 6,
+      "historyPoints": 7
+    }
+  },
+  "regime": {
+    "scores": {
+      "fearGreed": 11,
+      "cmc100": 38.75,
+      "cmc20": 38.45,
+      "altSeason": 57
+    },
+    "composite": 34.9275,
+    "label": "Risk-off",
+    "inputsUsed": [
+      "fearGreed",
+      "cmc100",
+      "cmc20",
+      "altSeason"
+    ],
+    "renormalized": false,
+    "weights": {
+      "fearGreed": 0.3,
+      "cmc100": 0.25,
+      "cmc20": 0.2,
+      "altSeason": 0.25
+    },
+    "method": "weighted mean of 4 normalized 0-100 index scores; index 24h % change mapped as 50 + 5*pct (clamped 0-100)"
+  },
+  "market": {
+    "top3": [
+      {
+        "symbol": "BTC",
+        "name": "Bitcoin",
+        "price": 59610.57041115116,
+        "change24hPct": -2.439521084001
+      },
+      {
+        "symbol": "ETH",
+        "name": "Ethereum",
+        "price": 1665.8470403741799,
+        "change24hPct": -2.369897431511
+      },
+      {
+        "symbol": "USDT",
+        "name": "Tether USDt",
+        "price": 0.9988252147560435,
+        "change24hPct": -0.008818006663
+      }
+    ],
+    "global": {
+      "totalMarketCap": 2050325085595.5725,
+      "totalVolume24h": 62780055545.28,
+      "btcDominance": 58.474711243778,
+      "ethDominance": 9.931851241641,
+      "activeCryptocurrencies": 7785,
+      "lastUpdated": "2026-12-02T10:33:59.999Z"
+    }
+  },
+  "errors": []
+}

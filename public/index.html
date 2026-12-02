@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regime Desk — CMC market-regime briefing (keyless)</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 880px; margin: 0 auto; padding: 24px 16px; line-height: 1.5; }
+  h1 { font-size: 1.6rem; margin-bottom: 0; }
+  .sub { color: #666; margin-top: 4px; }
+  .score { font-size: 3rem; font-weight: 700; }
+  .label { font-size: 1.3rem; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 20px 0; }
+  .card { border: 1px solid #8884; border-radius: 10px; padding: 14px; }
+  .card h2 { font-size: 1rem; margin: 0 0 6px; }
+  .big { font-size: 1.7rem; font-weight: 700; }
+  .muted { color: #666; font-size: 0.9rem; }
+  .fail { color: #b00; }
+  table { border-collapse: collapse; }
+  td, th { padding: 4px 10px 4px 0; text-align: left; vertical-align: top; }
+  footer { margin-top: 28px; font-size: 0.85rem; color: #666; }
+  code { font-size: 0.9em; }
+</style>
+</head>
+<body>
+<h1>Regime Desk</h1>
+<p class="sub">Daily market-regime briefing from 4 proprietary CMC indices — Fear &amp; Greed, CMC100, CMC20, Altcoin Season. Keyless CMC Public API only; no key, no account.</p>
+
+<div id="loading">Loading latest snapshot…</div>
+<div id="app" hidden>
+  <p><span class="score" id="score">–</span> <span class="label" id="label">–</span></p>
+  <p class="muted" id="fetched"></p>
+  <p class="muted" id="inputs"></p>
+
+  <div class="grid" id="cards"></div>
+
+  <h2>Market context</h2>
+  <div id="market"></div>
+
+  <h2>How the score is computed</h2>
+  <p>Composite = weighted mean of four 0–100 index scores: Fear &amp; Greed 30%, CMC100 25%, CMC20 20%, Altcoin Season 25%. Index 24h % change is mapped as <code>50 + 5 × pct</code> (clamped 0–100); the raw % change is always shown next to the derived score so you can check it. This is a <strong>descriptive</strong> label, not a price prediction and not investment advice. Full rules: <code>src/regime.js</code> + README.</p>
+
+  <div id="errors"></div>
+</div>
+
+<footer>
+  Data: CoinMarketCap Keyless Public API (<code>pro-api.coinmarketcap.com/public-api</code>). Built for "Build with CMC: API Hackathon (Plushie)" — backup candidate, track AI Agents and Automation. Source: <a href="https://github.com/Sinmimm/cmc-regime-desk">github.com/Sinmimm/cmc-regime-desk</a>. Limitations: <a href="docs/API-LIMITATIONS.md">docs/API-LIMITATIONS.md</a>.
+</footer>
+
+<script>
+async function main() {
+  const res = await fetch('latest.json');
+  const s = await res.json();
+  document.getElementById('loading').remove();
+  document.getElementById('app').hidden = false;
+
+  const r = s.regime;
+  document.getElementById('score').textContent = r.composite === null ? 'n/a' : r.composite.toFixed(1);
+  document.getElementById('label').textContent = r.label;
+  document.getElementById('fetched').textContent =
+    `Snapshot ${s.fetched_at} · ${s.endpoints_ok}/${s.endpoints_total} endpoints ok · ${s.credits_used} credits (keyless, informational)`;
+  document.getElementById('inputs').textContent =
+    `Inputs used: ${r.inputsUsed.join(', ') || 'none'}${r.renormalized ? ' (weights renormalized — an input was missing)' : ''}`;
+
+  const fmt = (v, d = 1) => (v === null || v === undefined ? 'n/a' : Number(v).toFixed(d));
+  const pct = (v) => (v === null || v === undefined ? 'n/a' : (v >= 0 ? '+' : '') + Number(v).toFixed(2) + '%');
+
+  const cards = [
+    { title: 'Fear & Greed', value: s.indices.fearGreed ? fmt(s.indices.fearGreed.value, 0) : 'n/a',
+      sub: s.indices.fearGreed ? `${s.indices.fearGreed.classification ?? ''} · updated ${s.indices.fearGreed.update_time ?? 'n/a'}` : 'endpoint failed',
+      ch7: s.indices.fearGreed?.change7dPct, ch30: s.indices.fearGreed?.change30dPct,
+      chw: s.indices.fearGreed?.changeWindowPct, wd: s.indices.fearGreed?.windowDays },
+    { title: 'CMC100', value: s.indices.cmc100 ? fmt(s.indices.cmc100.value, 2) : 'n/a',
+      sub: s.indices.cmc100 ? `24h ${pct(s.indices.cmc100.change24hPct)} · score ${fmt(r.scores.cmc100)}` : 'endpoint failed',
+      ch7: s.indices.cmc100?.change7dPct, ch30: s.indices.cmc100?.change30dPct,
+      chw: s.indices.cmc100?.changeWindowPct, wd: s.indices.cmc100?.windowDays },
+    { title: 'CMC20', value: s.indices.cmc20 ? fmt(s.indices.cmc20.value, 2) : 'n/a',
+      sub: s.indices.cmc20 ? `24h ${pct(s.indices.cmc20.change24hPct)} · score ${fmt(r.scores.cmc20)}` : 'endpoint failed',
+      ch7: s.indices.cmc20?.change7dPct, ch30: s.indices.cmc20?.change30dPct,
+      chw: s.indices.cmc20?.changeWindowPct, wd: s.indices.cmc20?.windowDays },
+    { title: 'Altcoin Season', value: s.indices.altSeason ? fmt(s.indices.altSeason.value, 0) : 'n/a',
+      sub: s.indices.altSeason ? '0 = Bitcoin season · 100 = Altcoin season' : 'endpoint failed',
+      ch7: s.indices.altSeason?.change7dPct, ch30: s.indices.altSeason?.change30dPct,
+      chw: s.indices.altSeason?.changeWindowPct, wd: s.indices.altSeason?.windowDays },
+  ];
+  // Keyless history covers only ~5 days, so 7d/30d are usually n/a; show the
+  // honest window change (Δ over the days the API actually returned) instead.
+  const chLine = (c) => (c.ch7 !== null && c.ch7 !== undefined)
+    ? `7d ${pct(c.ch7)} · 30d ${pct(c.ch30)}`
+    : (c.chw !== null && c.chw !== undefined ? `Δ ${c.wd}d ${pct(c.chw)} (full keyless history window)` : '7d n/a · 30d n/a');
+  document.getElementById('cards').innerHTML = cards.map((c) => `
+    <div class="card"><h2>${c.title}</h2>
+      <div class="big">${c.value}</div>
+      <div class="muted">${c.sub}</div>
+      <div class="muted">${chLine(c)}</div>
+    </div>`).join('');
+
+  const m = s.market;
+  let html = '';
+  if (m.top3) {
+    html += '<table><tr><th>Asset</th><th>Price (USD)</th><th>24h</th></tr>' +
+      m.top3.map((a) => `<tr><td>${a.symbol}</td><td>$${fmt(a.price, 2)}</td><td>${pct(a.change24hPct)}</td></tr>`).join('') + '</table>';
+  }
+  if (m.global) {
+    html += `<p class="muted">Total market cap $${m.global.totalMarketCap ? (m.global.totalMarketCap / 1e12).toFixed(2) + 'T' : 'n/a'} · ` +
+      `BTC dominance ${fmt(m.global.btcDominance, 2)}% · ETH ${fmt(m.global.ethDominance, 2)}% · ${m.global.activeCryptocurrencies ?? 'n/a'} active cryptocurrencies</p>`;
+  }
+  document.getElementById('market').innerHTML = html || '<p class="fail">Market context unavailable in this snapshot.</p>';
+
+  if (s.errors && s.errors.length) {
+    document.getElementById('errors').innerHTML =
+      '<h2>Endpoints that failed this run</h2><p class="fail">' +
+      s.errors.map((e) => `${e.endpoint}: ${e.error}`).join('<br>') +
+      '</p><p class="muted">Failed sections show as failed, never as stale numbers. The snapshot is still published because at least one endpoint succeeded.</p>';
+  }
+}
+main().catch((e) => { document.getElementById('loading').textContent = 'Failed to load latest.json: ' + e; });
+</script>
+</body>
+</html>
